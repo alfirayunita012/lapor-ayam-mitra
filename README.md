@@ -46,6 +46,7 @@ Website memiliki empat halaman yang diakses dari menu atas (navigasi *hash*, mis
 
 - Menu: indikator yang meluncur mengikuti kursor, ikon menu yang bergoyang, anak ayam yang berlari di bawah navbar saat pindah halaman, bilah progres gulir, dan tombol kembali ke atas dengan cincin progres.
 - Beranda: judul yang muncul per kata, teks yang mengetik sendiri, gumpalan warna dengan efek *parallax*, tombol magnet, pita berjalan, dan anak ayam yang bisa diklik untuk menyapa.
+- Suara ayam yang disintesis langsung dengan Web Audio API (tanpa file audio): anak ayam mencicit saat diklik; slider *Simulasi Umur Ayam* berbunyi cicit untuk ayam kecil, "tok" untuk ayam dewasa, "pe-tok… PETOOOK!" di hari timbang, dan "kukuruyuk" di umur maksimum.
 - Lapor Harian: ikon ayam yang tumbuh (🥚→🐔) mengikuti langkah wizard, arah transisi maju/mundur, dan angka "+1" yang melayang saat tombol +/− ditekan.
 - Monitoring: KPI dan kartu yang muncul bergiliran, efek miring 3D saat kursor bergerak di atas kartu, kartu bahaya yang berdenyut, dan penanda **Live**.
 - Efek riak saat tombol diklik dan transisi masuk tiap halaman. Semua animasi dimatikan otomatis bila sistem pengguna memakai pengaturan *reduce motion*.
@@ -94,6 +95,7 @@ Jika port masih *Private*, klik kanan port 3000 → **Port Visibility → Public
 - Data di database tetap tersimpan selama Codespace tidak dihapus.
 - Akun GitHub pribadi mendapat kuota gratis Codespaces per bulan (sekitar 60 jam untuk mesin 2-core).
 - Hanya gateway yang dibuka ke luar (`GATEWAY_HOST=0.0.0.0`); ketiga microservice tetap di `127.0.0.1`.
+- Untuk memperbarui Codespace yang sedang berjalan setelah ada commit baru: `gh codespace ssh -c <nama-codespace> -- "cd /workspaces/lapor-ayam-mitra && git pull"`. File di `public/` langsung terpakai; perubahan backend perlu server dijalankan ulang.
 
 ## Arsitektur
 
