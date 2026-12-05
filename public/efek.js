@@ -190,6 +190,116 @@ function pasangTombolMagnet() {
   }
 }
 
+// ---------- Suara ayam: disintesis dengan Web Audio API (tanpa file audio) ----------
+let konteks = null;
+
+function audio() {
+  const Konteks = window.AudioContext || window.webkitAudioContext;
+  if (!Konteks) return null;
+  konteks ??= new Konteks();
+  if (konteks.state === 'suspended') konteks.resume();
+  return konteks;
+}
+
+// frek: daftar [hz, posisi 0..1 dalam durasi] — nada meluncur di antara titik-titiknya.
+function nada(ctx, { mulai, durasi, frek, tipe = 'sine', volume = 0.12, saring, getar }) {
+  const osc = ctx.createOscillator();
+  const penguat = ctx.createGain();
+  osc.type = tipe;
+  osc.frequency.setValueAtTime(frek[0][0], mulai);
+  for (const [hz, posisi] of frek.slice(1)) osc.frequency.exponentialRampToValueAtTime(hz, mulai + posisi * durasi);
+  penguat.gain.setValueAtTime(0.0001, mulai);
+  penguat.gain.exponentialRampToValueAtTime(volume, mulai + Math.min(0.012, durasi / 4));
+  penguat.gain.exponentialRampToValueAtTime(0.0001, mulai + durasi);
+
+  let ujung = osc;
+  if (saring) {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = saring.hz;
+    filter.Q.value = saring.q;
+    ujung = ujung.connect(filter);
+  }
+  ujung.connect(penguat).connect(ctx.destination);
+
+  if (getar) {
+    const lfo = ctx.createOscillator();
+    const kedalaman = ctx.createGain();
+    lfo.frequency.value = getar.hz;
+    kedalaman.gain.value = getar.dalam;
+    lfo.connect(kedalaman).connect(osc.frequency);
+    lfo.start(mulai);
+    lfo.stop(mulai + durasi);
+  }
+  osc.start(mulai);
+  osc.stop(mulai + durasi + 0.02);
+}
+
+const acak = (min, maks) => min + Math.random() * (maks - min);
+
+// "Cip-cip-cip!" anak ayam: siulan tinggi yang naik lalu turun cepat.
+function bunyiCicit() {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + 0.01;
+  const jumlah = 2 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < jumlah; i += 1) {
+    const dasar = acak(2700, 3300);
+    nada(ctx, { mulai: t + i * acak(0.11, 0.15), durasi: acak(0.07, 0.1), frek: [[dasar * 0.85, 0], [dasar * 1.35, 0.3], [dasar * 0.8, 1]] });
+  }
+}
+
+// "Tok" petok ayam: gelombang gergaji yang disaring agar terdengar seperti suara tenggorokan.
+function petok(ctx, mulai, hz, durasi = 0.09, volume = 0.3) {
+  nada(ctx, { mulai, durasi, tipe: 'sawtooth', volume, frek: [[hz * 1.4, 0], [hz, 0.3], [hz * 0.65, 1]], saring: { hz: 1300, q: 4 } });
+}
+
+// "Pe-tok, pe-tok, PETOOOOK!" — dipakai saat slider jatuh di hari timbang.
+function bunyiPetokHeboh(ctx, t) {
+  petok(ctx, t, 560);
+  petok(ctx, t + 0.12, 620);
+  petok(ctx, t + 0.3, 560);
+  petok(ctx, t + 0.42, 640);
+  nada(ctx, { mulai: t + 0.58, durasi: 0.5, tipe: 'sawtooth', volume: 0.3, frek: [[480, 0], [950, 0.25], [700, 1]], saring: { hz: 1500, q: 2.5 }, getar: { hz: 11, dalam: 35 } });
+}
+
+// "Kukuruyuuuk!" ayam jago — hadiah saat slider mencapai umur panen (maksimum).
+function bunyiKukuruyuk(ctx, t) {
+  const suku = [[420, 0.12], [620, 0.12], [560, 0.16], [820, 0.75]];
+  let mulai = t;
+  for (const [hz, durasi] of suku) {
+    const akhir = durasi > 0.5 ? hz * 0.7 : hz * 0.95;
+    nada(ctx, { mulai, durasi, tipe: 'sawtooth', volume: 0.28, frek: [[hz * 0.9, 0], [hz, 0.2], [akhir, 1]], saring: { hz: 1600, q: 2 }, getar: durasi > 0.5 ? { hz: 7, dalam: 25 } : undefined });
+    mulai += durasi + 0.02;
+  }
+}
+
+let terakhirGeser = 0;
+let terakhirHeboh = 0;
+
+// Suara slider mengikuti umur: anak ayam mencicit makin rendah, lalu berubah jadi petok saat dewasa.
+function bunyiGeser(umur, maks, timbang) {
+  const ctx = audio();
+  if (!ctx) return;
+  const sekarang = performance.now();
+  const t = ctx.currentTime + 0.01;
+  if ((umur === maks || timbang) && sekarang - terakhirHeboh > 900) {
+    terakhirHeboh = sekarang;
+    terakhirGeser = sekarang;
+    if (umur === maks) bunyiKukuruyuk(ctx, t);
+    else bunyiPetokHeboh(ctx, t);
+    return;
+  }
+  if (sekarang - terakhirGeser < 70 || sekarang - terakhirHeboh < 600) return;
+  terakhirGeser = sekarang;
+  if (umur <= 10) {
+    const hz = 3400 - umur * 90;
+    nada(ctx, { mulai: t, durasi: 0.07, volume: 0.09, frek: [[hz * 0.9, 0], [hz * 1.2, 0.3], [hz * 0.8, 1]] });
+  } else {
+    petok(ctx, t, 760 - umur * 7, 0.08, 0.22);
+  }
+}
+
 const SAPAAN = [
   'Ciap! Sudah lapor hari ini? 📝',
   'Jangan lupa timbang tiap 5 hari ⚖️',
@@ -206,6 +316,7 @@ function pasangAyamJalan() {
   let urutan = 0;
   let timer = null;
   ayam.addEventListener('click', () => {
+    bunyiCicit();
     const strip = ayam.parentElement.getBoundingClientRect();
     const posisi = ayam.getBoundingClientRect();
     gelembung.classList.toggle('kanan', posisi.left - strip.left > strip.width / 2);
@@ -234,6 +345,7 @@ function pasangSimulasi() {
   const ayam = $('sim-chick');
   if (!range || !ayam) return;
   range.addEventListener('input', () => {
+    bunyiGeser(Number(range.value), Number(range.max), $('sim-result').classList.contains('timbang'));
     ulangKelas(ayam, 'goyang');
     if (!GERAK || !$('sim-result').classList.contains('timbang')) return;
     const kartu = ayam.closest('.sim-card');
