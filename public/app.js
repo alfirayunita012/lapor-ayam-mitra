@@ -100,7 +100,8 @@ function hitungNaik(node, target, format = (v) => angka.format(Math.round(v)), a
 }
 
 let toastTimer;
-function toast(pesan, jenis = 'sukses') {
+// Jenis "berhasil" sengaja tidak memakai nama "sukses" agar tidak terkena gaya overlay .sukses.
+function toast(pesan, jenis = 'berhasil') {
   const box = $('toast');
   box.textContent = pesan;
   box.className = `toast ${jenis}`;
@@ -213,7 +214,7 @@ function renderRute() {
   if (state.rute === 'lapor') {
     renderPilihKandang();
     perbaruiKonteksForm().then(() => {
-      if (state.langkahTujuan) {
+      if (state.langkahTujuan && state.monitoring) {
         const tujuan = state.langkahTujuan;
         state.langkahTujuan = null;
         // Kartu fitur membuka bagian yang dipilih; langkah 2–4 tetap divalidasi saat Lanjut/Kirim.
@@ -647,6 +648,57 @@ function isiDefaultLaporan() {
   tandaiChipIsi();
 }
 
+// ---------- Draf laporan: isian yang belum dikirim disimpan di browser (localStorage) ----------
+const KUNCI_DRAF = 'lapor-ayam:draf-laporan';
+const ISIAN_DRAF = ['lap-tanggal', 'lap-pakan', 'lap-mati', 'lap-sekam', 'lap-bobot', 'lap-suntik-nama', 'lap-suntik-jadwal', 'lap-vit-nama', 'lap-vit-dosis', 'lap-catatan'];
+const CENTANG_DRAF = ['lap-suntik-ada', 'lap-vit-ada'];
+
+function simpanDraf() {
+  const draf = { kandangId: state.kandangId, langkah: state.langkah, nilai: {} };
+  for (const id of ISIAN_DRAF) draf.nilai[id] = $(id).value;
+  for (const id of CENTANG_DRAF) draf.nilai[id] = $(id).checked;
+  try {
+    localStorage.setItem(KUNCI_DRAF, JSON.stringify(draf));
+  } catch {
+    // Penyimpanan browser penuh atau diblokir (mode privat): form tetap bisa dipakai tanpa draf.
+  }
+}
+
+function hapusDraf() {
+  try {
+    localStorage.removeItem(KUNCI_DRAF);
+  } catch {
+    // Abaikan: tidak ada draf yang bisa dihapus.
+  }
+}
+
+function drafBerisi(nilai) {
+  return ['lap-pakan', 'lap-bobot', 'lap-suntik-nama', 'lap-vit-nama', 'lap-catatan'].some((id) => String(nilai[id] ?? '').trim())
+    || ['lap-mati', 'lap-sekam'].some((id) => Number(nilai[id]) > 0)
+    || CENTANG_DRAF.some((id) => nilai[id] === true);
+}
+
+function pulihkanDraf() {
+  let draf;
+  try {
+    draf = JSON.parse(localStorage.getItem(KUNCI_DRAF));
+  } catch {
+    return;
+  }
+  if (!draf?.nilai || !drafBerisi(draf.nilai)) return;
+  for (const id of ISIAN_DRAF) if (typeof draf.nilai[id] === 'string') $(id).value = draf.nilai[id];
+  for (const id of CENTANG_DRAF) $(id).checked = draf.nilai[id] === true;
+  if (draf.nilai['lap-tanggal'] > todayLocal()) $('lap-tanggal').value = todayLocal();
+  $('lap-pakan-range').value = String(Math.min(Number($('lap-pakan').value) || 0, 60));
+  $('catatan-counter').textContent = `${$('lap-catatan').value.length}/300`;
+  if (typeof draf.kandangId === 'string') state.kandangId = draf.kandangId;
+  const langkah = Number(draf.langkah);
+  if (langkah > 1 && langkah <= LANGKAH_TERAKHIR) state.langkahTujuan = langkah;
+  aturToggle();
+  tandaiChipIsi();
+  toast('📝 Draf laporan yang belum dikirim dipulihkan.');
+}
+
 function aturToggle() {
   const suntik = $('lap-suntik-ada').checked;
   const vitamin = $('lap-vit-ada').checked;
@@ -704,6 +756,7 @@ async function kirimLaporan(event) {
     state.kandangId = '';
     renderPilihKandang();
     tampilkanLangkah(1);
+    hapusDraf();
   } catch (err) {
     $('form-error').textContent = err.message;
   } finally {
@@ -1187,6 +1240,7 @@ function pasangEvent() {
   $('btn-kembali').addEventListener('click', () => tampilkanLangkah(Math.max(1, state.langkah - 1)));
   $('btn-kosongkan').addEventListener('click', () => {
     isiDefaultLaporan();
+    hapusDraf();
     renderPreview();
     if (state.langkah === LANGKAH_TERAKHIR) renderReceipt();
   });
@@ -1224,6 +1278,10 @@ function pasangEvent() {
     if ($('lap-vit-ada').checked) $('lap-vit-nama').focus();
   });
   $('form-laporan').addEventListener('submit', kirimLaporan);
+  // Simpan draf setelah handler lain selesai mengubah nilai (input, centang, chip tanggal/jadwal/isi cepat).
+  for (const jenis of ['input', 'change', 'click']) {
+    $('form-laporan').addEventListener(jenis, () => queueMicrotask(simpanDraf));
+  }
 
   // Monitoring
   $('cari-kandang').addEventListener('input', (event) => { state.cari = event.target.value.trim().toLowerCase(); renderMonitoring(); });
@@ -1252,6 +1310,7 @@ function mulai() {
   renderSimulasi();
   isiDefaultLaporan();
   tampilkanLangkah(1);
+  pulihkanDraf();
   pasangEvent();
   tampilkanRute();
 }
