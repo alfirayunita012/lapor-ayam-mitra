@@ -29,6 +29,11 @@ export class KandangRepository {
     this.tambah = db.prepare(`INSERT INTO kandang
       (id, nama, nama_kunci, pemelihara, perusahaan, lokasi, tanggal_chick_in, populasi_awal, dibuat_pada)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    this.hapusSatu = db.prepare('DELETE FROM kandang WHERE id = ?');
+  }
+
+  remove(id) {
+    return Number(this.hapusSatu.run(id).changes) > 0;
   }
 
   list() {

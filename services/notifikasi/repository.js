@@ -30,6 +30,11 @@ export class NotifikasiRepository {
     this.tambah = db.prepare(`INSERT INTO notifikasi
       (id, laporan_id, kandang_id, kandang_nama, perusahaan, tanggal, tingkat, pesan, dibuat_pada)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    this.hapusKandang = db.prepare('DELETE FROM notifikasi WHERE kandang_id = ?');
+  }
+
+  removeByKandang(kandangId) {
+    return Number(this.hapusKandang.run(kandangId).changes);
   }
 
   list(kandangId) {

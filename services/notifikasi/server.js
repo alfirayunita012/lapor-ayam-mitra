@@ -25,6 +25,11 @@ const server = createJsonService([
     path: /^\/events$/,
     handler: async ({ req }) => [201, service.terima(await readJson(req))],
   },
+  {
+    method: 'DELETE',
+    path: /^\/notifikasi$/,
+    handler: ({ url }) => [200, service.hapusPerKandang(url.searchParams.get('kandangId'))],
+  },
 ]);
 
 listen(server, envPort('NOTIFIKASI_PORT', 3003), 'Layanan notifikasi');

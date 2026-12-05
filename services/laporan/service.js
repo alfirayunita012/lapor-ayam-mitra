@@ -15,6 +15,10 @@ export class LaporanService {
     return this.repository.list(kandangId);
   }
 
+  hapusPerKandang(kandangId) {
+    return { dihapus: this.repository.removeByKandang(text(kandangId, 'Kandang', { max: 64 })) };
+  }
+
   async create(input) {
     requireObject(input, 'Data laporan');
     const kandangId = text(input.kandangId, 'Kandang', { max: 64 });

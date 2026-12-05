@@ -69,6 +69,8 @@ Pada pemakaian pertama:
 2. Buka menu **Lapor Harian**, ikuti 5 langkah, lalu tekan **Kirim ke Perusahaan**.
 3. Buka menu **Monitoring** untuk melihat hasilnya.
 
+Kandang yang salah dibuat dapat dihapus lewat tombol **🗑️ Hapus** di kartu kandang (menu Kandang) atau tombol 🗑️ di panel detail Monitoring. Bila kandang sudah punya laporan, nama kandang harus diketik ulang sebagai konfirmasi karena laporan dan notifikasinya ikut terhapus.
+
 ### Database
 
 Setiap microservice memiliki database SQLite sendiri di folder `data/` (pola *database per service*). Tabel dibuat otomatis saat layanan pertama kali berjalan.
@@ -180,6 +182,7 @@ API Gateway :3000  ── menyajikan website + MonitoringFacade
 | Metode & rute (melalui gateway) | Fungsi |
 |---|---|
 | `GET /api/kandang`, `POST /api/kandang` | Daftar dan tambah kandang |
+| `DELETE /api/kandang/:id` | Hapus kandang beserta semua laporan dan notifikasinya |
 | `GET /api/laporan?kandangId=…`, `POST /api/laporan` | Riwayat dan kirim laporan harian |
 | `GET /api/notifikasi?kandangId=…` | Notifikasi untuk perusahaan |
 | `GET /api/monitoring` | Ringkasan semua kandang (Facade) |
@@ -206,7 +209,8 @@ Contoh body `POST /api/laporan`:
 ## Aturan dan asumsi
 
 - Umur ayam dihitung sejak tanggal chick-in. Tanggal chick-in dihitung sebagai umur 0 hari.
-- Laporan hanya dapat dibuat satu kali per kandang per tanggal. Laporan yang sudah dikirim belum dapat diubah atau dihapus.
+- Laporan hanya dapat dibuat satu kali per kandang per tanggal. Laporan yang sudah dikirim belum dapat diubah atau dihapus satu per satu.
+- Menghapus kandang bersifat **cascade**: laporan dan notifikasi kandang tersebut ikut dihapus. Karena tiap layanan punya database sendiri (tanpa *foreign key* lintas layanan), gateway mengatur urutannya: notifikasi → laporan → kandang. Bila salah satu layanan mati, proses berhenti dengan HTTP 503 sebelum kandang terhapus, sehingga penghapusan bisa diulang tanpa meninggalkan data yatim.
 - Peringatan **bahaya** dibuat bila kematian harian ≥ 0,5% dari populasi hidup. Ambang ini adalah asumsi dan dapat diubah di [`shared/rules.js`](shared/rules.js).
 - **Belum ada login.** Halaman mitra (pemelihara) dan perusahaan dibuka melalui menu, sehingga siapa pun yang membuka website dapat melihat dan mengirim data. Saat dijalankan di komputer sendiri, website hanya dapat diakses dari komputer tersebut (`127.0.0.1`). Saat port Codespaces dibuat *Public*, siapa pun yang memegang link dapat membuka dan mengisi data.
 - Website ini adalah prototipe dan belum siap produksi. Fitur seperti autentikasi, HTTPS, *retry* notifikasi, *monitoring/logging* terpusat, dan *backup* belum tersedia.

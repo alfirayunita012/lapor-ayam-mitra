@@ -49,4 +49,8 @@ export class NotifikasiService {
   list(kandangId) {
     return this.repository.list(kandangId);
   }
+
+  hapusPerKandang(kandangId) {
+    return { dihapus: this.repository.removeByKandang(text(kandangId, 'Kandang', { max: 64 })) };
+  }
 }

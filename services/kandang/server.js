@@ -26,6 +26,15 @@ const server = createJsonService([
     path: /^\/kandang$/,
     handler: async ({ req }) => [201, { kandang: repository.add(KandangFactory.create(await readJson(req))) }],
   },
+  {
+    method: 'DELETE',
+    path: /^\/kandang\/(?<id>[\w-]{1,64})$/,
+    handler: ({ params }) => {
+      const kandang = repository.findById(params.id);
+      if (!kandang || !repository.remove(params.id)) throw new NotFoundError('Kandang tidak ditemukan');
+      return [200, { kandang }];
+    },
+  },
 ]);
 
 listen(server, envPort('KANDANG_PORT', 3001), 'Layanan kandang');

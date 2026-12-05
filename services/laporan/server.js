@@ -23,6 +23,11 @@ const server = createJsonService([
     path: /^\/laporan$/,
     handler: async ({ req }) => [201, await service.create(await readJson(req))],
   },
+  {
+    method: 'DELETE',
+    path: /^\/laporan$/,
+    handler: ({ url }) => [200, service.hapusPerKandang(url.searchParams.get('kandangId'))],
+  },
 ]);
 
 listen(server, envPort('LAPORAN_PORT', 3002), 'Layanan laporan');

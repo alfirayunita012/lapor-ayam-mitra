@@ -62,9 +62,9 @@ async function stop(name) {
   await exited;
 }
 
-async function call(path, body) {
-  const response = await fetch(urls.gateway + path, body === undefined ? {} : {
-    method: 'POST',
+async function call(path, body, method = body === undefined ? 'GET' : 'POST') {
+  const response = await fetch(urls.gateway + path, body === undefined ? { method } : {
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
@@ -177,6 +177,33 @@ test('mitra (pemelihara) melapor harian dan perusahaan dapat memantau', async ()
   assert.equal((await call(`/api/laporan?kandangId=${kandangId}`)).data.laporan.length, 2);
 });
 
+test('kandang yang salah dibuat dapat dihapus beserta laporan dan notifikasinya', async () => {
+  const salah = await call('/api/kandang', {
+    nama: 'Kandang Salah', pemelihara: 'Budi', perusahaan: 'PT Sentosa Unggas', tanggalChickIn: addDays(hariIni, -5), populasiAwal: 100,
+  });
+  const id = salah.data.kandang.id;
+  assert.equal((await call('/api/laporan', { ...laporanDasar(hariIni, { ayamMati: 10, bobotRataGram: 170 }), kandangId: id })).status, 201);
+  assert.ok((await call(`/api/notifikasi?kandangId=${id}`)).data.notifikasi.length > 0);
+
+  const hapus = await call(`/api/kandang/${id}`, undefined, 'DELETE');
+  assert.equal(hapus.status, 200);
+  assert.equal(hapus.data.kandang.nama, 'Kandang Salah');
+  assert.equal(hapus.data.laporanDihapus, 1);
+  assert.ok(hapus.data.notifikasiDihapus > 0);
+
+  assert.equal((await call(`/api/laporan?kandangId=${id}`)).data.laporan.length, 0);
+  assert.equal((await call(`/api/notifikasi?kandangId=${id}`)).data.notifikasi.length, 0);
+  const monitoring = await call('/api/monitoring');
+  assert.deepEqual(monitoring.data.kandang.map((item) => item.id), [kandangId]);
+  assert.equal((await call(`/api/kandang/${id}`, undefined, 'DELETE')).status, 404);
+  // Nama kandang yang sudah dihapus boleh dipakai lagi.
+  const ulang = await call('/api/kandang', {
+    nama: 'kandang salah', pemelihara: 'Budi', perusahaan: 'PT Sentosa Unggas', tanggalChickIn: hariIni, populasiAwal: 100,
+  });
+  assert.equal(ulang.status, 201);
+  assert.equal((await call(`/api/kandang/${ulang.data.kandang.id}`, undefined, 'DELETE')).status, 200);
+});
+
 test('laporan tetap tersimpan ketika layanan notifikasi mati', async () => {
   await stop('notifikasi');
   const hasil = await call('/api/laporan', laporanDasar(addDays(hariIni, -2)));
@@ -189,6 +216,10 @@ test('laporan tetap tersimpan ketika layanan notifikasi mati', async () => {
   assert.ok(monitoring.data.notifikasiError);
   assert.equal(monitoring.data.kandang[0].jumlahLaporan, 3);
   assert.equal((await call('/api/notifikasi')).status, 503);
+
+  // Penghapusan dibatalkan utuh bila salah satu layanan mati, sehingga tidak ada data yatim.
+  assert.equal((await call(`/api/kandang/${kandangId}`, undefined, 'DELETE')).status, 503);
+  assert.equal((await call(`/api/laporan?kandangId=${kandangId}`)).data.laporan.length, 3);
 });
 
 test('laporan ditolak ketika layanan kandang mati', async () => {

@@ -120,10 +120,10 @@ function kosong(ikon, judul, teks, aksi) {
 }
 
 // ---------- Akses API (client) ----------
-async function api(path, body) {
+async function api(path, body, method = body === undefined ? 'GET' : 'POST') {
   const opsi = body === undefined
-    ? {}
-    : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    ? { method }
+    : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
   let response;
   try {
     response = await fetch(path, opsi);
@@ -132,7 +132,7 @@ async function api(path, body) {
   }
   let data = {};
   try { data = await response.json(); } catch { /* respons bukan JSON */ }
-  if (!response.ok) throw new Error(data.error || `Permintaan gagal (HTTP ${response.status})`);
+  if (!response.ok) throw Object.assign(new Error(data.error || `Permintaan gagal (HTTP ${response.status})`), { status: response.status });
   return data;
 }
 
@@ -958,7 +958,9 @@ async function renderDetail(paksa = false) {
         el('div', {},
           el('h2', { id: 'drawer-judul' }, `🏠 ${kandang.nama}`),
           el('p', {}, `👨‍🌾 ${kandang.pemelihara} · 🏢 ${kandang.perusahaan}${kandang.lokasi ? ` · 📍 ${kandang.lokasi}` : ''}`)),
-        el('button', { type: 'button', class: 'tutup', 'aria-label': 'Tutup detail', onclick: tutupDrawer }, '✕')),
+        el('div', { class: 'tombol-kepala' },
+          el('button', { type: 'button', class: 'hapus-drawer', title: 'Hapus kandang', 'aria-label': `Hapus ${kandang.nama}`, onclick: () => bukaHapus(kandang.id) }, '🗑️'),
+          el('button', { type: 'button', class: 'tutup', 'aria-label': 'Tutup detail', onclick: tutupDrawer }, '✕'))),
       el('div', { class: 'tabs', role: 'tablist' }, ...tabs.map(([id, label]) => el('button', {
         type: 'button',
         role: 'tab',
@@ -1117,13 +1119,15 @@ function renderHalamanKandang() {
     return;
   }
   box.replaceChildren(...list.map((k, i) => {
-    const kartu = el('div', { class: 'mini' },
+    const kartu = el('div', { class: 'mini', 'data-id': k.id },
       el('strong', {}, `🏠 ${k.nama}`),
       el('p', {}, `👨‍🌾 ${k.pemelihara} · 🏢 ${k.perusahaan}`),
       el('p', {}, `Chick-in ${formatTanggal(k.tanggalChickIn)} · umur ${k.umurHari} hari · ${angka.format(k.populasiSaatIni)} ekor`),
       el('div', { class: 'aksi' },
         el('button', { type: 'button', class: 'btn primary sm', onclick: () => { state.kandangId = k.id; location.hash = '#/lapor'; } }, '📝 Lapor'),
-        el('button', { type: 'button', class: 'btn outline sm', onclick: () => { state.bukaSetelahRute = k.id; location.hash = '#/monitoring'; } }, '📊 Pantau')));
+        el('button', { type: 'button', class: 'btn outline sm', onclick: () => { state.bukaSetelahRute = k.id; location.hash = '#/monitoring'; } }, '📊 Pantau'),
+        el('button', { type: 'button', class: 'btn hapus-kecil sm', title: 'Hapus kandang', 'aria-label': `Hapus ${k.nama}`, onclick: () => bukaHapus(k.id) },
+          el('span', { class: 'tong', 'aria-hidden': 'true' }, '🗑️'), 'Hapus')));
     kartu.style.animationDelay = `${Math.min(i, 8) * 50}ms`;
     return kartu;
   }));
@@ -1181,6 +1185,102 @@ async function simpanKandang(event) {
   }
 }
 
+// ---------- Hapus kandang (cascade: laporan & notifikasi kandang ikut terhapus) ----------
+let kandangDihapus = null;
+let fokusSebelumHapus = null;
+
+function bukaHapus(id) {
+  const kandang = cariKandang(id);
+  if (!kandang) return;
+  kandangDihapus = kandang;
+  fokusSebelumHapus = document.activeElement;
+  const adaLaporan = kandang.jumlahLaporan > 0;
+  $('hapus-judul').textContent = `Hapus ${kandang.nama}?`;
+  $('hapus-teks').textContent = adaLaporan
+    ? 'Tindakan ini permanen. Data berikut ikut terhapus dari database:'
+    : 'Kandang ini belum punya laporan, jadi aman dihapus bila salah dibuat.';
+  $('hapus-rincian').replaceChildren(...(adaLaporan ? [
+    el('li', {}, `🏠 Data kandang (👨‍🌾 ${kandang.pemelihara} · 🏢 ${kandang.perusahaan})`),
+    el('li', {}, `📝 ${angka.format(kandang.jumlahLaporan)} laporan harian`),
+    el('li', {}, '🔔 Semua notifikasi kandang ini untuk perusahaan'),
+  ] : []));
+  $('hapus-ketik-wrap').hidden = !adaLaporan;
+  $('hapus-nama').textContent = kandang.nama;
+  $('hapus-ketik').value = '';
+  $('hapus-error').textContent = '';
+  $('hapus').hidden = false;
+  (adaLaporan ? $('hapus-ketik') : $('btn-hapus')).focus();
+}
+
+function tutupHapus() {
+  if ($('hapus').hidden) return;
+  $('hapus').hidden = true;
+  kandangDihapus = null;
+  if (fokusSebelumHapus?.isConnected) fokusSebelumHapus.focus();
+}
+
+function gemetar(node) {
+  node.classList.remove('gemetar');
+  void node.offsetWidth;
+  node.classList.add('gemetar');
+}
+
+async function konfirmasiHapus(event) {
+  event.preventDefault();
+  const kandang = kandangDihapus;
+  if (!kandang) return;
+  const sama = (a) => a.trim().toLocaleLowerCase('id-ID') === kandang.nama.toLocaleLowerCase('id-ID');
+  if (kandang.jumlahLaporan > 0 && !sama($('hapus-ketik').value)) {
+    $('hapus-error').textContent = 'Nama kandang belum sesuai.';
+    gemetar($('form-hapus'));
+    $('hapus-ketik').focus();
+    return;
+  }
+  const tombol = $('btn-hapus');
+  tombol.disabled = true;
+  tombol.textContent = '⏳ Menghapus...';
+  try {
+    const hasil = await api(`/api/kandang/${encodeURIComponent(kandang.id)}`, undefined, 'DELETE');
+    tutupHapus();
+    await lepasKandang(kandang.id);
+    toast(`🗑️ ${kandang.nama} dihapus${hasil.laporanDihapus ? ` beserta ${angka.format(hasil.laporanDihapus)} laporan` : ''}.`);
+  } catch (err) {
+    if (err.status === 404) {
+      tutupHapus();
+      await lepasKandang(kandang.id);
+      toast(`${kandang.nama} sudah dihapus sebelumnya.`);
+    } else {
+      $('hapus-error').textContent = err.message;
+      gemetar($('form-hapus'));
+    }
+  } finally {
+    tombol.disabled = false;
+    tombol.textContent = '🗑️ Ya, hapus';
+  }
+}
+
+async function lepasKandang(id) {
+  state.laporan.delete(id);
+  state.notifikasi.delete(id);
+  if (state.bukaSetelahRute === id) state.bukaSetelahRute = null;
+  if (state.dipilih === id) tutupDrawer();
+  let draf = null;
+  try { draf = JSON.parse(localStorage.getItem(KUNCI_DRAF)); } catch { /* tanpa draf */ }
+  if (state.kandangId === id || draf?.kandangId === id) {
+    state.kandangId = '';
+    isiDefaultLaporan();
+    hapusDraf();
+  }
+  const kartu = [...document.querySelectorAll('.mini[data-id]')].find((node) => node.dataset.id === id);
+  if (kartu && GERAK) {
+    kartu.classList.add('terhapus');
+    await new Promise((selesai) => setTimeout(selesai, 450));
+  }
+  await muatMonitoring().catch(() => {});
+  if (state.rute === 'monitoring') renderMonitoring();
+  else renderRute();
+}
+
 // ---------- Event ----------
 function ubahAngka(input, nilaiBaru) {
   if (input.disabled) return;
@@ -1221,13 +1321,17 @@ function pasangEvent() {
     }
     if (event.target.closest('[data-tutup-sukses]')) tutupSukses();
     if (event.target.closest('[data-tutup-drawer]')) tutupDrawer();
+    if (event.target.closest('[data-batal-hapus]') || event.target === $('hapus')) tutupHapus();
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
-    if (!$('sukses').hidden) tutupSukses();
+    if (!$('hapus').hidden) tutupHapus();
+    else if (!$('sukses').hidden) tutupSukses();
     else tutupDrawer();
   });
+  $('form-hapus').addEventListener('submit', konfirmasiHapus);
+  $('hapus-ketik').addEventListener('input', () => { $('hapus-error').textContent = ''; });
 
   // Beranda
   $('sim-range').addEventListener('input', renderSimulasi);

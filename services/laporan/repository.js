@@ -55,6 +55,11 @@ export class LaporanRepository {
       (id, kandang_id, tanggal, umur_hari, pakan_sak, ayam_mati, populasi_sebelum, penyuntikan_nama,
        jadwal_penyuntikan_berikutnya, vitamin_nama, vitamin_dosis, bobot_rata_gram, sekam_karung, catatan, dibuat_pada)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    this.hapusKandang = db.prepare('DELETE FROM laporan WHERE kandang_id = ?');
+  }
+
+  removeByKandang(kandangId) {
+    return Number(this.hapusKandang.run(kandangId).changes);
   }
 
   list(kandangId) {

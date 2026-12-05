@@ -458,6 +458,24 @@
     </div>
   </div>
 
+  <div id="hapus" class="sukses" role="alertdialog" aria-modal="true" aria-labelledby="hapus-judul" aria-describedby="hapus-teks" hidden>
+    <form id="form-hapus" class="sukses-card hapus-card" novalidate>
+      <div class="hapus-ikon" aria-hidden="true">🗑️</div>
+      <h3 id="hapus-judul">Hapus kandang?</h3>
+      <p id="hapus-teks"></p>
+      <ul id="hapus-rincian" class="hapus-rincian"></ul>
+      <label id="hapus-ketik-wrap" class="field hapus-ketik">
+        <span>Ketik <b id="hapus-nama"></b> untuk konfirmasi</span>
+        <input id="hapus-ketik" autocomplete="off" spellcheck="false">
+      </label>
+      <p id="hapus-error" class="form-error" role="alert"></p>
+      <div class="sukses-actions">
+        <button type="button" class="btn outline" data-batal-hapus>Batal</button>
+        <button type="submit" class="btn bahaya" id="btn-hapus">🗑️ Ya, hapus</button>
+      </div>
+    </form>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createHttpServer, envPort, listen, readJson, requestJson, router, sendJson, serviceUrl } from '../shared/http.js';
+import { ServiceUnavailableError } from '../shared/errors.js';
 import { MonitoringFacade } from './monitoring-facade.js';
 
 const ROOT = new URL('..', import.meta.url);
@@ -31,6 +32,25 @@ async function proxy(url, serviceName, body) {
   return [status, data];
 }
 
+async function hapusData(url, serviceName) {
+  const { status, data } = await requestJson(url, { method: 'DELETE', serviceName });
+  if (status !== 200) throw new ServiceUnavailableError(data.error ?? `Layanan ${serviceName} gagal menghapus data`);
+  return data.dihapus;
+}
+
+// Database per service tidak punya foreign key lintas layanan, jadi cascade diatur di sini.
+// Data turunan dihapus lebih dulu: bila satu langkah gagal, kandang masih ada dan penghapusan bisa diulang.
+async function hapusKandang(id) {
+  const cek = await requestJson(`${KANDANG_URL}/kandang/${encodeURIComponent(id)}`, { serviceName: 'kandang' });
+  if (cek.status !== 200) return [cek.status, cek.data];
+  const q = `?kandangId=${encodeURIComponent(id)}`;
+  const notifikasi = await hapusData(`${NOTIFIKASI_URL}/notifikasi${q}`, 'notifikasi');
+  const laporan = await hapusData(`${LAPORAN_URL}/laporan${q}`, 'laporan');
+  const hasil = await requestJson(`${KANDANG_URL}/kandang/${encodeURIComponent(id)}`, { method: 'DELETE', serviceName: 'kandang' });
+  if (hasil.status !== 200) return [hasil.status, hasil.data];
+  return [200, { kandang: hasil.data.kandang, laporanDihapus: laporan, notifikasiDihapus: notifikasi }];
+}
+
 function filterKandang(url) {
   const kandangId = url.searchParams.get('kandangId');
   return kandangId ? `?kandangId=${encodeURIComponent(kandangId)}` : '';
@@ -40,6 +60,7 @@ const api = router([
   { method: 'GET', path: /^\/api\/monitoring$/, handler: async () => [200, await facade.ringkasan()] },
   { method: 'GET', path: /^\/api\/kandang$/, handler: () => proxy(`${KANDANG_URL}/kandang`, 'kandang') },
   { method: 'POST', path: /^\/api\/kandang$/, handler: async ({ req }) => proxy(`${KANDANG_URL}/kandang`, 'kandang', await readJson(req)) },
+  { method: 'DELETE', path: /^\/api\/kandang\/(?<id>[\w-]{1,64})$/, handler: ({ params }) => hapusKandang(params.id) },
   { method: 'GET', path: /^\/api\/laporan$/, handler: ({ url }) => proxy(`${LAPORAN_URL}/laporan${filterKandang(url)}`, 'laporan') },
   { method: 'POST', path: /^\/api\/laporan$/, handler: async ({ req }) => proxy(`${LAPORAN_URL}/laporan`, 'laporan', await readJson(req)) },
   { method: 'GET', path: /^\/api\/notifikasi$/, handler: ({ url }) => proxy(`${NOTIFIKASI_URL}/notifikasi${filterKandang(url)}`, 'notifikasi') },
