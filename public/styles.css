@@ -307,7 +307,7 @@ input[type=range] { width: 100%; accent-color: var(--biru); height: 6px; margin-
 .bobot-box.aktif { background: var(--rose-muda); border: 2px solid var(--rose); animation: pop .45s; }
 .bobot-ring { position: relative; width: 96px; height: 96px; flex: none; }
 .bobot-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.bobot-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; text-align: center; line-height: 1.05; }
+.bobot-ring span { position: absolute; inset: 0; display: grid; place-content: center; font-weight: 800; font-size: 1.15rem; text-align: center; line-height: 1.05; }
 .bobot-ring span small { display: block; font-size: .62rem; font-weight: 600; color: var(--muted); }
 .ring-bg { fill: none; stroke: #ece3dc; stroke-width: 7; }
 .ring-fg { fill: none; stroke: var(--biru-2); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .6s ease; }
@@ -399,8 +399,8 @@ input[type=range] { width: 100%; accent-color: var(--biru); height: 6px; margin-
 .ring.warn .ring-fg { stroke: var(--rose); }
 .ring.bad .ring-fg { stroke: var(--merah); }
 @keyframes ring-in { from { stroke-dasharray: 0 100; } }
-.ring span { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: .9rem; line-height: 1; }
-.ring span small { display: block; font-size: .6rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.ring span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-weight: 800; font-size: .82rem; line-height: 1; letter-spacing: -.02em; }
+.ring span small { display: block; font-size: .58rem; color: var(--muted); font-weight: 600; margin-top: 3px; letter-spacing: 0; }
 .k-status { margin-top: 1rem; display: flex; gap: .4rem; flex-wrap: wrap; }
 .k-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: 1.1rem 0; }
 .k-metrics div { background: #faf6f2; border-radius: 14px; padding: .6rem .7rem; }
