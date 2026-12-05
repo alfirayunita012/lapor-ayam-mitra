@@ -1,0 +1,17 @@
+{
+  "name": "Lapor Ayam Mitra",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "containerEnv": {
+    "GATEWAY_HOST": "0.0.0.0"
+  },
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Website Lapor Ayam", "onAutoForward": "notify" },
+    "3001-3003": { "label": "Layanan internal", "onAutoForward": "ignore" }
+  },
+  "postStartCommand": "bash .devcontainer/mulai-server.sh",
+  "postAttachCommand": "gh codespace ports visibility 3000:public -c \"$CODESPACE_NAME\" || true",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

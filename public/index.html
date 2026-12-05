@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lapor Ayam Mitra — Kabar Kandang Harian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/efek.js"></script>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#/" aria-label="Lapor Ayam Mitra beranda">
+        <span class="brand-logo" aria-hidden="true">🐔</span>
+        <span class="brand-name">Lapor<b>Ayam</b><small>Mitra</small></span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
+      <nav class="nav-links" id="nav-links" aria-label="Menu utama">
+        <a href="#/" data-route="beranda"><span class="n-ikon" aria-hidden="true">🏠</span>Beranda</a>
+        <a href="#/lapor" data-route="lapor"><span class="n-ikon" aria-hidden="true">📝</span>Lapor Harian</a>
+        <a href="#/monitoring" data-route="monitoring"><span class="n-ikon" aria-hidden="true">📊</span>Monitoring</a>
+        <a href="#/kandang" data-route="kandang" class="nav-outline"><span class="n-ikon" aria-hidden="true">🐔</span>Kandang</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" role="alert" hidden></div>
+
+  <main>
+    <!-- ================= BERANDA ================= -->
+    <section id="page-beranda" class="page" aria-label="Beranda">
+      <div class="hero">
+        <div class="hero-deco" aria-hidden="true">
+          <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+          <span class="grain g1"></span><span class="grain g2"></span><span class="grain g3"></span>
+          <span class="grain g4"></span><span class="grain g5"></span><span class="feather f1">🪶</span><span class="feather f2">🌾</span>
+          <span class="feather f3">🥚</span>
+        </div>
+        <div class="hero-sorot" aria-hidden="true"></div>
+        <div class="container hero-grid">
+          <div class="hero-text reveal">
+            <span class="pill">🌾 Kemitraan ayam broiler · <span class="ketik" data-ketik="laporan harian|pakan &amp; sekam|vaksin &amp; vitamin|bobot tiap 5 hari|kematian ayam">laporan harian</span></span>
+            <h1>Kabar kandang hari ini,<br><span class="grad">sampai ke perusahaan</span> dalam sekejap.</h1>
+            <p class="lead">Mitra pemelihara ayam mencatat pakan, kematian, vaksin, vitamin, bobot, dan sekam setiap hari. Perusahaan yang menitipkan ayam langsung memantau kondisi setiap kandang mitra beserta peringatan dininya.</p>
+            <div class="hero-cta">
+              <a class="btn primary lg" href="#/lapor">📝 Isi Laporan Hari Ini <span aria-hidden="true">→</span></a>
+              <a class="btn outline lg" href="#/monitoring">📊 Pantau Kandang</a>
+            </div>
+            <ul class="hero-live" id="hero-live" aria-live="polite">
+              <li>⏳ Memuat data kandang...</li>
+            </ul>
+          </div>
+
+          <div class="sim-card reveal" aria-labelledby="sim-judul">
+            <div class="sim-tag" id="sim-tag">Fase<br><strong>Starter</strong></div>
+            <h3 id="sim-judul">Simulasi Umur Ayam</h3>
+            <p class="muted">Geser umur untuk melihat fase dan jadwal timbang.</p>
+            <div class="sim-chick" id="sim-chick" aria-hidden="true">🐣</div>
+            <div class="sim-umur"><strong id="sim-umur">5</strong> hari</div>
+            <input type="range" id="sim-range" min="0" max="40" value="5" aria-label="Umur ayam (hari)">
+            <div class="range-scale"><span>0 hari</span><span>40 hari</span></div>
+            <div class="sim-result" id="sim-result">
+              <span>Status hari ini</span>
+              <strong>⚖️ Hari timbang!</strong>
+            </div>
+            <div class="sim-dots" id="sim-dots" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="section">
+        <div class="container">
+          <div class="stat-strip reveal" id="stat-strip">
+            <div><span class="s-ikon" aria-hidden="true">🏠</span><strong data-count="kandang">0</strong><span>Kandang aktif</span></div>
+            <div><span class="s-ikon" aria-hidden="true">🐔</span><strong data-count="hidup">0</strong><span>Ayam hidup</span></div>
+            <div><span class="s-ikon" aria-hidden="true">📝</span><strong data-count="lapor">0</strong><span>Sudah lapor hari ini</span></div>
+            <div><span class="s-ikon" aria-hidden="true">🚨</span><strong data-count="bahaya">0</strong><span>Peringatan bahaya</span></div>
+            <button type="button" class="ayam-jalan" id="ayam-jalan" aria-label="Ayam kecil, klik untuk menyapa">
+              <span class="badan" aria-hidden="true">🐤</span>
+              <span class="gelembung" role="status"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Isi laporan harian</span>
+            <h2>Enam hal yang dicatat setiap hari</h2>
+            <p class="muted">Klik salah satu kartu untuk langsung mengisi bagian tersebut.</p>
+          </div>
+          <div class="feature-grid">
+            <button type="button" class="feature reveal" data-go-langkah="2"><span class="f-icon">🌾</span><h3>Pakan</h3><p>Jumlah sak pakan yang habis hari ini, dengan tombol cepat dan slider.</p><span class="f-tag">sak / hari</span></button>
+            <button type="button" class="feature reveal" data-go-langkah="2"><span class="f-icon">🪦</span><h3>Ayam Mati</h3><p>Jumlah ekor yang mati beserta persentase mortalitas yang dihitung langsung.</p><span class="f-tag">ekor / hari</span></button>
+            <button type="button" class="feature reveal" data-go-langkah="3"><span class="f-icon">💉</span><h3>Penyuntikan</h3><p>Vaksin yang diberikan hari ini dan jadwal penyuntikan berikutnya.</p><span class="f-tag">vaksin + jadwal</span></button>
+            <button type="button" class="feature reveal" data-go-langkah="3"><span class="f-icon">💊</span><h3>Vitamin</h3><p>Nama vitamin dan dosis yang dicampurkan ke air minum.</p><span class="f-tag">nama + dosis</span></button>
+            <button type="button" class="feature reveal" data-go-langkah="4"><span class="f-icon">⚖️</span><h3>Bobot Ayam</h3><p>Bobot rata-rata sampel, hanya ditimbang setiap 5 hari sekali.</p><span class="f-tag hot">tiap 5 hari</span></button>
+            <button type="button" class="feature reveal" data-go-langkah="4"><span class="f-icon">🪵</span><h3>Sekam</h3><p>Jumlah karung sekam yang dipakai untuk alas kandang.</p><span class="f-tag">karung / hari</span></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="pita-wrap" aria-hidden="true">
+        <div class="pita pita-rose"><div class="pita-isi">
+          <span>Kemitraan sehat</span><span>Laporan tepat waktu</span><span>Kandang terpantau</span><span>Ayam tumbuh optimal</span><span>Data transparan</span><span>Peringatan dini</span>
+          <span>Kemitraan sehat</span><span>Laporan tepat waktu</span><span>Kandang terpantau</span><span>Ayam tumbuh optimal</span><span>Data transparan</span><span>Peringatan dini</span>
+        </div></div>
+        <div class="pita pita-biru"><div class="pita-isi">
+          <span>🌾 Pakan</span><span>🪦 Kematian</span><span>💉 Vaksin</span><span>💊 Vitamin</span><span>⚖️ Bobot tiap 5 hari</span><span>🪵 Sekam</span><span>👨‍🌾 Mitra</span><span>🏢 Perusahaan</span>
+          <span>🌾 Pakan</span><span>🪦 Kematian</span><span>💉 Vaksin</span><span>💊 Vitamin</span><span>⚖️ Bobot tiap 5 hari</span><span>🪵 Sekam</span><span>👨‍🌾 Mitra</span><span>🏢 Perusahaan</span>
+        </div></div>
+      </div>
+
+      <section class="section alt">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Alur kerja</span>
+            <h2>Dari kandang mitra ke perusahaan dalam 4 langkah</h2>
+          </div>
+          <ol class="flow">
+            <li class="reveal"><span>1</span><h4>Daftarkan kandang</h4><p>Isi nama kandang, mitra pemelihara, perusahaan, tanggal chick-in, dan populasi awal.</p></li>
+            <li class="reveal"><span>2</span><h4>Lapor setiap hari</h4><p>Wizard 5 langkah. Umur ayam dan hari timbang dihitung otomatis.</p></li>
+            <li class="reveal"><span>3</span><h4>Sistem memeriksa</h4><p>Kematian tinggi, vaksin, dan penimbangan berubah menjadi notifikasi.</p></li>
+            <li class="reveal"><span>4</span><h4>Perusahaan memantau</h4><p>Dashboard, grafik bobot, dan riwayat diperbarui otomatis tiap 20 detik.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Arsitektur Perangkat Lunak</span>
+            <h2>Dibangun dengan materi Pertemuan 1–7</h2>
+            <p class="muted">Klik kartu untuk melihat penerapannya di project ini.</p>
+          </div>
+          <div class="materi-grid" id="materi-grid"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= LAPOR HARIAN ================= -->
+    <section id="page-lapor" class="page" aria-labelledby="judul-lapor" hidden>
+      <div class="container page-pad">
+        <div class="section-head">
+          <span class="eyebrow">Untuk mitra (pemelihara ayam)</span>
+          <h2 id="judul-lapor">Laporan harian kandang</h2>
+        </div>
+
+        <div class="wizard-layout">
+          <form id="form-laporan" class="card wizard" novalidate>
+            <ol class="steps" id="steps">
+              <li><button type="button" data-langkah="1"><span>1</span>Kandang</button></li>
+              <li><button type="button" data-langkah="2"><span>2</span>Pakan &amp; Mati</button></li>
+              <li><button type="button" data-langkah="3"><span>3</span>Kesehatan</button></li>
+              <li><button type="button" data-langkah="4"><span>4</span>Bobot &amp; Sekam</button></li>
+              <li><button type="button" data-langkah="5"><span>5</span>Kirim</button></li>
+            </ol>
+
+            <!-- Langkah 1 -->
+            <div class="step-panel" data-panel="1">
+              <h3 class="step-title">Pilih kandang &amp; tanggal</h3>
+              <div class="pilih-kandang" id="pilih-kandang" role="radiogroup" aria-label="Pilih kandang"></div>
+              <div class="tanggal-row">
+                <label class="field">Tanggal laporan
+                  <input type="date" id="lap-tanggal" required>
+                </label>
+                <div class="quick" aria-label="Pilih tanggal cepat">
+                  <button type="button" class="chip" data-tanggal="0">Hari ini</button>
+                  <button type="button" class="chip" data-tanggal="-1">Kemarin</button>
+                </div>
+              </div>
+              <p id="tanggal-info" class="hint"></p>
+            </div>
+
+            <!-- Langkah 2 -->
+            <div class="step-panel" data-panel="2" hidden>
+              <h3 class="step-title">Pakan &amp; ayam mati hari ini</h3>
+              <div class="big-input">
+                <div class="big-head"><span class="b-icon">🌾</span><div><strong>Pakan habis</strong><small>dalam sak · kelipatan 0,5</small></div></div>
+                <div class="big-control">
+                  <button type="button" class="round" data-step="-0.5" data-target="lap-pakan" aria-label="Kurangi pakan">−</button>
+                  <input id="lap-pakan" type="number" min="0" max="1000" step="0.5" inputmode="decimal" placeholder="0" aria-label="Pakan hari ini (sak)">
+                  <button type="button" class="round" data-step="0.5" data-target="lap-pakan" aria-label="Tambah pakan">+</button>
+                </div>
+                <input type="range" id="lap-pakan-range" min="0" max="60" step="0.5" value="0" aria-label="Geser jumlah pakan">
+                <div class="quick">
+                  <button type="button" class="chip" data-tambah="1" data-target="lap-pakan">+1 sak</button>
+                  <button type="button" class="chip" data-tambah="5" data-target="lap-pakan">+5 sak</button>
+                  <button type="button" class="chip" data-tambah="10" data-target="lap-pakan">+10 sak</button>
+                  <button type="button" class="chip ghost" data-set="0" data-target="lap-pakan">Reset</button>
+                </div>
+              </div>
+
+              <div class="big-input">
+                <div class="big-head"><span class="b-icon">🪦</span><div><strong>Ayam mati</strong><small>dalam ekor</small></div></div>
+                <div class="big-control">
+                  <button type="button" class="round" data-step="-1" data-target="lap-mati" aria-label="Kurangi ayam mati">−</button>
+                  <input id="lap-mati" type="number" min="0" step="1" inputmode="numeric" aria-label="Ayam mati hari ini (ekor)">
+                  <button type="button" class="round" data-step="1" data-target="lap-mati" aria-label="Tambah ayam mati">+</button>
+                </div>
+                <div class="gauge" aria-hidden="true">
+                  <div class="gauge-track"><span id="gauge-fill"></span><i class="gauge-mark"></i></div>
+                  <div class="gauge-label"><span>0%</span><span id="gauge-batas">batas bahaya</span><span id="gauge-max"></span></div>
+                </div>
+                <p id="mati-info" class="hint"></p>
+              </div>
+            </div>
+
+            <!-- Langkah 3 -->
+            <div class="step-panel" data-panel="3" hidden>
+              <h3 class="step-title">Kesehatan ayam</h3>
+              <div class="toggle-card" id="card-suntik">
+                <label class="toggle-head">
+                  <span class="b-icon">💉</span>
+                  <span><strong>Ada penyuntikan hari ini?</strong><small>Vaksin atau obat suntik</small></span>
+                  <input type="checkbox" id="lap-suntik-ada" class="switch">
+                </label>
+                <div class="toggle-body" id="suntik-detail" hidden>
+                  <label class="field">Nama vaksin / obat suntik
+                    <input id="lap-suntik-nama" maxlength="80" placeholder="mis. ND-IB">
+                  </label>
+                  <div class="quick" data-isi="lap-suntik-nama">
+                    <button type="button" class="chip">ND-IB</button>
+                    <button type="button" class="chip">ND Lasota</button>
+                    <button type="button" class="chip">Gumboro (IBD)</button>
+                    <button type="button" class="chip">AI (Avian Influenza)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="toggle-card open">
+                <div class="toggle-head static">
+                  <span class="b-icon">🗓️</span>
+                  <span><strong>Jadwal penyuntikan berikutnya</strong><small>Opsional · harus setelah tanggal laporan</small></span>
+                </div>
+                <div class="toggle-body">
+                  <label class="field">Tanggal
+                    <input type="date" id="lap-suntik-jadwal">
+                  </label>
+                  <div class="quick" id="quick-jadwal">
+                    <button type="button" class="chip" data-hari="7">+7 hari</button>
+                    <button type="button" class="chip" data-hari="14">+14 hari</button>
+                    <button type="button" class="chip ghost" data-hari="">Kosongkan</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="toggle-card" id="card-vitamin">
+                <label class="toggle-head">
+                  <span class="b-icon">💊</span>
+                  <span><strong>Ada pemberian vitamin?</strong><small>Nama dan dosis</small></span>
+                  <input type="checkbox" id="lap-vit-ada" class="switch">
+                </label>
+                <div class="toggle-body" id="vitamin-detail" hidden>
+                  <div class="grid-2">
+                    <label class="field">Nama vitamin
+                      <input id="lap-vit-nama" maxlength="80" placeholder="mis. Vita Chick">
+                    </label>
+                    <label class="field">Dosis (opsional)
+                      <input id="lap-vit-dosis" maxlength="60" placeholder="mis. 1 g / liter air">
+                    </label>
+                  </div>
+                  <div class="quick" data-isi="lap-vit-nama">
+                    <button type="button" class="chip">Vita Chick</button>
+                    <button type="button" class="chip">Vitamin C</button>
+                    <button type="button" class="chip">Elektrolit</button>
+                    <button type="button" class="chip">Multivitamin</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Langkah 4 -->
+            <div class="step-panel" data-panel="4" hidden>
+              <h3 class="step-title">Bobot &amp; sekam</h3>
+              <div class="bobot-box" id="bobot-box">
+                <div class="bobot-ring" aria-hidden="true">
+                  <svg viewBox="0 0 64 64"><circle class="ring-bg" cx="32" cy="32" r="27" pathLength="100"></circle><circle class="ring-fg" id="bobot-ring" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"></circle></svg>
+                  <span id="bobot-ring-text">⚖️</span>
+                </div>
+                <div class="bobot-text">
+                  <strong id="bobot-judul">Bobot ayam</strong>
+                  <p id="bobot-info" class="hint"></p>
+                  <label class="field" id="bobot-field">Bobot rata-rata sampel (gram)
+                    <input id="lap-bobot" type="number" min="1" max="10000" step="1" inputmode="numeric" disabled placeholder="mis. 250">
+                  </label>
+                </div>
+              </div>
+
+              <div class="big-input">
+                <div class="big-head"><span class="b-icon">🪵</span><div><strong>Sekam terpakai</strong><small>dalam karung</small></div></div>
+                <div class="big-control">
+                  <button type="button" class="round" data-step="-1" data-target="lap-sekam" aria-label="Kurangi sekam">−</button>
+                  <input id="lap-sekam" type="number" min="0" max="1000" step="1" inputmode="numeric" aria-label="Sekam terpakai hari ini (karung)">
+                  <button type="button" class="round" data-step="1" data-target="lap-sekam" aria-label="Tambah sekam">+</button>
+                </div>
+              </div>
+
+              <label class="field">Catatan (opsional)
+                <textarea id="lap-catatan" maxlength="300" rows="3" placeholder="Kondisi kandang, cuaca, perilaku ayam, dll."></textarea>
+                <span id="catatan-counter" class="counter">0/300</span>
+              </label>
+            </div>
+
+            <!-- Langkah 5 -->
+            <div class="step-panel" data-panel="5" hidden>
+              <h3 class="step-title">Periksa lalu kirim</h3>
+              <div class="receipt" id="receipt"></div>
+            </div>
+
+            <p id="form-error" class="form-error" role="alert"></p>
+            <div class="wizard-actions">
+              <button type="button" class="btn ghost" id="btn-kembali">← Kembali</button>
+              <button type="button" class="btn subtle" id="btn-kosongkan">Kosongkan</button>
+              <button type="button" class="btn primary" id="btn-lanjut">Lanjut →</button>
+              <button type="submit" class="btn primary glow" id="btn-kirim" hidden>🚀 Kirim ke Perusahaan</button>
+            </div>
+          </form>
+
+          <aside class="side">
+            <section class="card live-card">
+              <div class="live-head">
+                <h3>Ringkasan langsung</h3>
+                <span id="umur-badge" class="badge">Umur -</span>
+              </div>
+              <div id="preview"></div>
+              <p id="preview-warning" class="warning" hidden></p>
+            </section>
+            <section class="card">
+              <h3>Laporan terakhir</h3>
+              <ol id="riwayat-singkat" class="timeline"></ol>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MONITORING ================= -->
+    <section id="page-monitoring" class="page" aria-labelledby="judul-monitoring" hidden>
+      <div class="container page-pad">
+        <div class="section-head left">
+          <span class="eyebrow">Untuk perusahaan</span>
+          <h2 id="judul-monitoring">Monitoring kandang mitra</h2>
+        </div>
+
+        <div class="card toolbar">
+          <div class="toolbar-row">
+            <label class="search">
+              <span aria-hidden="true">🔍</span>
+              <input id="cari-kandang" type="search" placeholder="Cari kandang, mitra, perusahaan, atau lokasi" aria-label="Cari kandang">
+            </label>
+            <div class="refresh">
+              <span class="live-dot">Live</span>
+              <span id="terakhir-diperbarui" class="hint"></span>
+              <button type="button" id="btn-refresh" class="btn outline sm"><span class="spin-icon">↻</span> Muat ulang</button>
+            </div>
+          </div>
+          <div class="toolbar-row">
+            <div class="chips" id="chip-perusahaan" aria-label="Filter perusahaan"></div>
+            <div class="chips" id="chip-status" aria-label="Filter status">
+              <button type="button" class="chip active" data-status="semua">Semua</button>
+              <button type="button" class="chip" data-status="belum">⏳ Belum lapor</button>
+              <button type="button" class="chip" data-status="bahaya">🚨 Ada bahaya</button>
+            </div>
+          </div>
+          <div class="refresh-bar" aria-hidden="true"><span id="refresh-bar"></span></div>
+        </div>
+
+        <div id="kpi-monitoring" class="kpi-grid"></div>
+        <div id="daftar-kandang" class="kandang-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= KANDANG ================= -->
+    <section id="page-kandang" class="page" aria-labelledby="judul-kandang" hidden>
+      <div class="container page-pad">
+        <div class="section-head">
+          <span class="eyebrow">Data kandang</span>
+          <h2 id="judul-kandang">Kandang &amp; periode pemeliharaan</h2>
+        </div>
+        <div class="kandang-layout">
+          <form id="form-kandang" class="card" novalidate>
+            <h3>➕ Tambah kandang / periode baru</h3>
+            <div class="grid-2">
+              <label class="field">Nama kandang<input id="kan-nama" maxlength="80" placeholder="mis. Kandang A1"></label>
+              <label class="field">Lokasi (opsional)<input id="kan-lokasi" maxlength="120" placeholder="mis. Bogor"></label>
+              <label class="field">Nama mitra (pemelihara)<input id="kan-pemelihara" maxlength="80" placeholder="mis. Pak Budi"></label>
+              <label class="field">Nama perusahaan<input id="kan-perusahaan" maxlength="80" list="daftar-perusahaan" placeholder="Perusahaan yang menitipkan ayam"></label>
+              <label class="field">Tanggal chick-in<input type="date" id="kan-chickin"></label>
+              <label class="field">Populasi awal (ekor)<input type="number" id="kan-populasi" min="1" max="1000000" step="1" placeholder="mis. 5000"></label>
+            </div>
+            <datalist id="daftar-perusahaan"></datalist>
+            <div class="quick">
+              <span class="hint">Populasi cepat:</span>
+              <button type="button" class="chip" data-populasi="1000">1.000</button>
+              <button type="button" class="chip" data-populasi="3000">3.000</button>
+              <button type="button" class="chip" data-populasi="5000">5.000</button>
+              <button type="button" class="chip" data-populasi="10000">10.000</button>
+            </div>
+            <p id="kandang-error" class="form-error" role="alert"></p>
+            <button type="submit" class="btn primary block" id="btn-kandang">Simpan kandang</button>
+          </form>
+
+          <aside>
+            <p class="eyebrow small">Pratinjau kartu</p>
+            <div id="preview-kandang"></div>
+          </aside>
+        </div>
+
+        <div class="section-head left mt">
+          <h3>Kandang terdaftar</h3>
+        </div>
+        <div id="list-kandang" class="kandang-mini-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#/"><span class="brand-logo" aria-hidden="true">🐔</span><span class="brand-name">Lapor<b>Ayam</b><small>Mitra</small></span></a>
+        <p>Pelaporan harian mitra pemelihara ayam kepada perusahaan yang menitipkan ayam.</p>
+      </div>
+      <div>
+        <h5>Halaman</h5>
+        <ul><li><a href="#/lapor">Lapor Harian</a></li><li><a href="#/monitoring">Monitoring</a></li><li><a href="#/kandang">Kandang</a></li></ul>
+      </div>
+      <div>
+        <h5>Arsitektur</h5>
+        <ul><li>3 microservice + API Gateway</li><li>Node.js · JavaScript murni</li><li>Database SQLite per layanan</li></ul>
+      </div>
+    </div>
+    <p class="copy">© 2026 Lapor Ayam Mitra · Project UTS Arsitektur Perangkat Lunak</p>
+  </footer>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-backdrop" data-tutup-drawer></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-judul">
+      <div id="drawer-isi"></div>
+    </aside>
+  </div>
+
+  <div id="sukses" class="sukses" role="dialog" aria-modal="true" aria-labelledby="sukses-judul" hidden>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <div class="sukses-card">
+      <div class="sukses-check" aria-hidden="true">✓</div>
+      <h3 id="sukses-judul">Laporan terkirim!</h3>
+      <p id="sukses-teks"></p>
+      <div class="sukses-actions">
+        <a class="btn outline" href="#/monitoring" data-tutup-sukses>📊 Lihat di Monitoring</a>
+        <button type="button" class="btn primary" data-tutup-sukses>Lapor lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

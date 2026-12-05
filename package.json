@@ -1,0 +1,18 @@
+{
+  "name": "lapor-ayam-mitra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website pelaporan harian ayam dari mitra (pemelihara ayam) kepada perusahaan (prototipe microservices).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "start:kandang": "node --disable-warning=ExperimentalWarning services/kandang/server.js",
+    "start:laporan": "node --disable-warning=ExperimentalWarning services/laporan/server.js",
+    "start:notifikasi": "node --disable-warning=ExperimentalWarning services/notifikasi/server.js",
+    "start:gateway": "node gateway/server.js",
+    "test": "node --test tests/system.test.js"
+  }
+}
