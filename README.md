@@ -81,6 +81,8 @@ Setiap microservice memiliki database SQLite sendiri di folder `data/` (pola *da
 
 Penyimpanan laporan dilakukan dalam satu transaksi (`BEGIN IMMEDIATE`): pemeriksaan laporan ganda, perhitungan populasi, dan penyimpanan tidak bisa disela oleh permintaan lain. Folder `data/` tidak ikut diunggah ke GitHub.
 
+Kandang dan laporan yang sudah dikirim tersimpan di server, sehingga tetap ada walaupun browser ditutup atau server dinyalakan ulang. Isian Lapor Harian yang **belum dikirim** disimpan sebagai draf di `localStorage` browser dan dipulihkan saat halaman dibuka lagi. Draf dihapus setelah laporan terkirim atau tombol *Kosongkan* ditekan.
+
 ### Online lewat GitHub Codespaces
 
 Website dapat dibuka siapa saja melalui GitHub Codespaces:
@@ -92,7 +94,7 @@ Website dapat dibuka siapa saja melalui GitHub Codespaces:
 Jika port masih *Private*, klik kanan port 3000 → **Port Visibility → Public**. Catatan:
 
 - Website hanya online selama Codespace menyala. Codespace berhenti otomatis setelah tidak dipakai (bawaan 30 menit, dapat diubah di *Settings → Codespaces → Default idle timeout*, maksimal 240 menit). Buka lagi Codespace dari halaman <https://github.com/codespaces> untuk menyalakannya. Server akan berjalan otomatis dan link tetap sama.
-- Data di database tetap tersimpan selama Codespace tidak dihapus.
+- Data di database tetap tersimpan selama Codespace tidak dihapus. Codespace yang mati dihapus otomatis oleh GitHub setelah 30 hari tidak dibuka; nyalakan minimal sebulan sekali atau pilih **Keep codespace** di <https://github.com/codespaces> agar data aman.
 - Akun GitHub pribadi mendapat kuota gratis Codespaces per bulan (sekitar 60 jam untuk mesin 2-core).
 - Hanya gateway yang dibuka ke luar (`GATEWAY_HOST=0.0.0.0`); ketiga microservice tetap di `127.0.0.1`.
 - Untuk memperbarui Codespace yang sedang berjalan setelah ada commit baru: `gh codespace ssh -c <nama-codespace> -- "cd /workspaces/lapor-ayam-mitra && git pull"`. File di `public/` langsung terpakai; perubahan backend perlu server dijalankan ulang.
